@@ -31,6 +31,10 @@
 #include "IdEcoCalculatorB.h"
 #include "IdEcoCalculatorD.h"
 #include "IdEcoCalculatorE.h"
+#include "IdEcoList1.h"
+#include "IEcoConnectionPointContainer.h"
+#include "IEcoAdvancedMath.h"
+#include "CEcoLab2Sink.h"
 
 static int g_passed = 0;
 static int g_failed = 0;
@@ -245,6 +249,188 @@ static void TestComponentA(IEcoInterfaceBus1* pIBus, IEcoLab2* pIEcoLab2) {
     Check("Eco.Lab2 работает без изменений: (x + 1)^2 при x = 4 равно 25", r == 0 && value == 25);
 }
 
+static CEcoLab2Sink* CreateSink(IEcoMemoryAllocator1* pIMem, const char_t* name, bool_t print) {
+    IEcoLab2Events* pIEvents = 0;
+
+    if (createCEcoLab2Sink(pIMem, name, &pIEvents) != 0 || pIEvents == 0) {
+        return 0;
+    }
+    ((CEcoLab2Sink*)pIEvents)->m_bPrint = print;
+    return (CEcoLab2Sink*)pIEvents;
+}
+
+static uint32_t ReleaseSink(CEcoLab2Sink* pSink) {
+    IEcoLab2Events* pIEvents = (IEcoLab2Events*)pSink;
+
+    if (pSink == 0) {
+        return 0;
+    }
+    return pIEvents->pVTbl->Release(pIEvents);
+}
+
+static uint32_t RefCount(IEcoLab2* p) {
+    uint32_t c = p->pVTbl->AddRef(p);
+    p->pVTbl->Release(p);
+    return c - 1;
+}
+
+static void TestConnectionPoints(IEcoLab2* pIEcoLab2) {
+    IEcoConnectionPointContainer* pICPC = 0;
+    IEcoConnectionPointContainer* pICPC2 = 0;
+    IEcoAdvancedMath* pIMath = 0;
+    IEcoConnectionPoint* pICP = 0;
+    IEcoConnectionPoint* cps[3] = {0, 0, 0};
+    IEcoEnumConnectionPoints* pEnum = 0;
+    UGUID iid1;
+    UGUID iid2;
+    uint32_t fetched = 0;
+    uint32_t base = RefCount(pIEcoLab2);
+    uint32_t i = 0;
+    int ok = 0;
+
+    printf("\n6. Контейнер точек подключения Eco.Lab2: своя точка и точка агрегированного Eco.Lab1\n");
+    ok = pIEcoLab2->pVTbl->QueryInterface(pIEcoLab2, &IID_IEcoConnectionPointContainer, (void**) &pICPC) == 0 && pICPC != 0;
+    Check("Eco.Lab2 отдает IEcoConnectionPointContainer", ok);
+    if (!ok) {
+        return;
+    }
+    pIEcoLab2->pVTbl->QueryInterface(pIEcoLab2, &IID_IEcoAdvancedMath, (void**) &pIMath);
+    ok = pIMath != 0 && pIMath->pVTbl->QueryInterface(pIMath, &IID_IEcoConnectionPointContainer, (void**) &pICPC2) == 0 && pICPC2 == pICPC;
+    Check("контейнер, запрошенный через агрегированный IEcoAdvancedMath, тот же самый", ok);
+    if (pICPC2 != 0) {
+        pICPC2->pVTbl->Release(pICPC2);
+    }
+    if (pIMath != 0) {
+        pIMath->pVTbl->Release(pIMath);
+    }
+
+    ok = pICPC->pVTbl->EnumConnectionPoints(pICPC, &pEnum) == 0 && pEnum != 0;
+    if (ok) {
+        pEnum->pVTbl->Next(pEnum, 3, cps, &fetched);
+        ok = fetched == 2;
+        ok = ok && cps[0]->pVTbl->GetConnectionInterface(cps[0], &iid1) == 0 && IsEqualUGUID(&iid1, &IID_IEcoLab2Events);
+        ok = ok && cps[1]->pVTbl->GetConnectionInterface(cps[1], &iid2) == 0 && IsEqualUGUID(&iid2, &IID_IEcoLab1Events);
+        for (i = 0; i < fetched; i++) {
+            cps[i]->pVTbl->Release(cps[i]);
+        }
+        pEnum->pVTbl->Release(pEnum);
+    }
+    printf("EnumConnectionPoints: точек %u (IEcoLab2Events, IEcoLab1Events)\n", (unsigned)fetched);
+    Check("EnumConnectionPoints перечисляет две точки", ok);
+
+    ok = pICPC->pVTbl->FindConnectionPoint(pICPC, &IID_IEcoLab2Events, &pICP) == 0 && pICP != 0;
+    if (pICP != 0) {
+        pICP->pVTbl->Release(pICP);
+        pICP = 0;
+    }
+    ok = ok && pICPC->pVTbl->FindConnectionPoint(pICPC, &IID_IEcoLab1Events, &pICP) == 0 && pICP != 0;
+    if (pICP != 0) {
+        pICP->pVTbl->Release(pICP);
+        pICP = 0;
+    }
+    Check("FindConnectionPoint находит обе точки", ok);
+    Check("FindConnectionPoint для IEcoLab2 возвращает ошибку", pICPC->pVTbl->FindConnectionPoint(pICPC, &IID_IEcoLab2, &pICP) != 0 && pICP == 0);
+    pICPC->pVTbl->Release(pICPC);
+    Check("после Release счетчик ссылок Eco.Lab2 вернулся к исходному", RefCount(pIEcoLab2) == base);
+}
+
+static void TestHornerEvents(IEcoMemoryAllocator1* pIMem, IEcoLab2* pIEcoLab2) {
+    CEcoLab2Sink* pSink = CreateSink(pIMem, "Горнер", 1);
+    int16_t p1[4];
+    int16_t big[3];
+    int32_t value = 0;
+    int16_t r = 0;
+
+    printf("\n7. События схемы Горнера: p(x) = 2x^3 - 3x^2 + 5 при x = 2\n");
+    if (pSink == 0) {
+        Check("приемник создан", 0);
+        return;
+    }
+    Check("Advise к точке IEcoLab2Events", pSink->Advise(pSink, (IEcoUnknown*)pIEcoLab2, &IID_IEcoLab2Events) == 0);
+    p1[0] = 2;
+    p1[1] = -3;
+    p1[2] = 0;
+    p1[3] = 5;
+    r = pIEcoLab2->pVTbl->Horner(pIEcoLab2, p1, 4, 2, &value);
+    Check("приемник получил старт, 3 шага и результат 9", r == 0 && value == 9 && pSink->m_cHornerStarted == 1 && pSink->m_cHornerSteps == 3 && pSink->m_cHornerFinished == 1 && pSink->m_LastResult == 9);
+    Check("промежуточные значения acc: 2, 1, 2, 9", pSink->m_Acc[0] == 2 && pSink->m_Acc[1] == 1 && pSink->m_Acc[2] == 2 && pSink->m_Acc[3] == 9);
+
+    pSink->m_bPrint = 0;
+    big[0] = 100;
+    big[1] = 0;
+    big[2] = 0;
+    r = pIEcoLab2->pVTbl->Horner(pIEcoLab2, big, 3, 100, &value);
+    Check("при переполнении OnHornerFinished сообщает ERR_ECO_FAIL", r == ERR_ECO_FAIL && pSink->m_LastStatus == ERR_ECO_FAIL);
+
+    Check("Unadvise", pSink->Unadvise(pSink, (IEcoUnknown*)pIEcoLab2, &IID_IEcoLab2Events) == 0 && pSink->m_cRef == 1);
+    ReleaseSink(pSink);
+}
+
+static void TestManyToMany(IEcoInterfaceBus1* pIBus, IEcoMemoryAllocator1* pIMem, IEcoLab2* pIEcoLab2) {
+    CEcoLab2Sink* sinks[2];
+    IEcoLab2* pISecond = 0;
+    IEcoAdvancedMath* pIMath = 0;
+    EcoOdeOptions opt = {0};
+    EcoOdeStats st;
+    double_t y0[2] = {1, 0};
+    int16_t p1[3];
+    int32_t value = 0;
+    uint32_t base = RefCount(pIEcoLab2);
+    uint32_t i = 0;
+    int ok = 1;
+
+    printf("\n8. Многие ко многим: два приемника, два экземпляра Eco.Lab2, события Горнера и Рунге-Кутты\n");
+    sinks[0] = CreateSink(pIMem, "первый", 0);
+    sinks[1] = CreateSink(pIMem, "второй", 0);
+    ok = sinks[0] != 0 && sinks[1] != 0;
+    ok = ok && pIBus->pVTbl->QueryComponent(pIBus, &CID_EcoLab2, 0, &IID_IEcoLab2, (void**) &pISecond) == 0 && pISecond != 0;
+    if (!ok) {
+        Check("приемники и второй экземпляр созданы", 0);
+        ReleaseSink(sinks[0]);
+        ReleaseSink(sinks[1]);
+        return;
+    }
+    for (i = 0; i < 2; i++) {
+        ok = ok && sinks[i]->Advise(sinks[i], (IEcoUnknown*)pIEcoLab2, &IID_IEcoLab2Events) == 0;
+        ok = ok && sinks[i]->Advise(sinks[i], (IEcoUnknown*)pIEcoLab2, &IID_IEcoLab1Events) == 0;
+        ok = ok && sinks[i]->Advise(sinks[i], (IEcoUnknown*)pISecond, &IID_IEcoLab2Events) == 0;
+        ok = ok && sinks[i]->m_cRef == 4;
+    }
+    Check("каждый приемник подписан на три точки (две у первого Eco.Lab2, одна у второго)", ok);
+
+    p1[0] = 1;
+    p1[1] = 2;
+    p1[2] = 1;
+    pIEcoLab2->pVTbl->Horner(pIEcoLab2, p1, 3, 3, &value);
+    pISecond->pVTbl->Horner(pISecond, p1, 3, -1, &value);
+    pIEcoLab2->pVTbl->QueryInterface(pIEcoLab2, &IID_IEcoAdvancedMath, (void**) &pIMath);
+    opt.Step = 0.1;
+    if (pIMath != 0) {
+        pIMath->pVTbl->Solve(pIMath, Oscillator, 0, 2, 0, 1, y0, &opt, 1001, g_t, g_y, &st);
+        pIMath->pVTbl->Release(pIMath);
+    }
+    ok = 1;
+    for (i = 0; i < 2; i++) {
+        printf("[%s] Горнер: вычислений %u, последний результат %d; ОДУ: решений %u, шагов %u\n", sinks[i]->m_Name, (unsigned)sinks[i]->m_cHornerFinished, (int)sinks[i]->m_LastResult, (unsigned)sinks[i]->m_cSolveFinished, (unsigned)sinks[i]->m_cSolveSteps);
+        ok = ok && sinks[i]->m_cHornerStarted == 2 && sinks[i]->m_cHornerFinished == 2 && sinks[i]->m_LastResult == 0;
+        ok = ok && sinks[i]->m_cSolveStarted == 1 && sinks[i]->m_cSolveSteps == 10 && sinks[i]->m_cSolveFinished == 1;
+    }
+    Check("каждый приемник получил события Горнера от обоих экземпляров и события RK4 через агрегат", ok);
+
+    printf("\n9. Отписка и счетчики ссылок\n");
+    ok = 1;
+    for (i = 0; i < 2; i++) {
+        ok = ok && sinks[i]->Unadvise(sinks[i], (IEcoUnknown*)pIEcoLab2, &IID_IEcoLab2Events) == 0;
+        ok = ok && sinks[i]->Unadvise(sinks[i], (IEcoUnknown*)pIEcoLab2, &IID_IEcoLab1Events) == 0;
+        ok = ok && sinks[i]->Unadvise(sinks[i], (IEcoUnknown*)pISecond, &IID_IEcoLab2Events) == 0;
+        ok = ok && sinks[i]->m_cRef == 1;
+    }
+    Check("после Unadvise всех точек у приемников остается по одной ссылке", ok);
+    Check("повторный Unadvise возвращает ошибку", sinks[0]->Unadvise(sinks[0], (IEcoUnknown*)pIEcoLab2, &IID_IEcoLab1Events) != 0);
+    Check("приемники освобождаются", ReleaseSink(sinks[0]) == 0 && ReleaseSink(sinks[1]) == 0);
+    Check("второй экземпляр Eco.Lab2 освобождается, счетчик первого не изменился", pISecond->pVTbl->Release(pISecond) == 0 && RefCount(pIEcoLab2) == base);
+}
+
 /*
  *
  * <summary>
@@ -284,6 +470,10 @@ int16_t EcoMain(IEcoUnknown* pIUnk) {
     }
 #ifdef ECO_LIB
     /* Registration of a static component for working with the list */
+    result = pIBus->pVTbl->RegisterComponent(pIBus, &CID_EcoList1, (IEcoUnknown*)GetIEcoComponentFactoryPtr_53884AFC93C448ECAA929C8D3A562281);
+    if (result != 0 ) {
+        goto Release;
+    }
     result = pIBus->pVTbl->RegisterComponent(pIBus, &CID_EcoLab2, (IEcoUnknown*)GetIEcoComponentFactoryPtr_080C4706D30440CCB958857BFF251504);
     if (result != 0 ) {
         /* Free in case of an error */
@@ -339,6 +529,9 @@ int16_t EcoMain(IEcoUnknown* pIUnk) {
     TestQueryInterfaceRules(pIEcoLab2);
     TestReferenceCounting(pIEcoLab2);
     TestComponentA(pIBus, pIEcoLab2);
+    TestConnectionPoints(pIEcoLab2);
+    TestHornerEvents(pIMem, pIEcoLab2);
+    TestManyToMany(pIBus, pIMem, pIEcoLab2);
     printf("\nИтого: пройдено %d, провалено %d\n", g_passed, g_failed);
     result = g_failed == 0 ? 0 : -1;
 
