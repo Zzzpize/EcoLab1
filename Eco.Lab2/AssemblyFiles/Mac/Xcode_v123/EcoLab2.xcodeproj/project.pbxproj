@@ -8,28 +8,49 @@
 
 /* Begin PBXBuildFile section */
 		01138AD727F1BE1A00734060 /* CEcoLab2Factory.h in Headers */ = {isa = PBXBuildFile; fileRef = 01138AD527F1BE1A00734060 /* CEcoLab2Factory.h */; };
+		22E74E20B6F69C31CD048B61 /* CEcoLab2EnumConnectionPoints.h in Headers */ = {isa = PBXBuildFile; fileRef = D949834D4F374D9343943D1B /* CEcoLab2EnumConnectionPoints.h */; };
+		A5DCFD3B445DD788D3F534CE /* CEcoLab2EnumConnections.h in Headers */ = {isa = PBXBuildFile; fileRef = 03ECE37F5A3A460B0C2E13C6 /* CEcoLab2EnumConnections.h */; };
+		4B02D30E1396E54A22BF8FE7 /* CEcoLab2ConnectionPoint.h in Headers */ = {isa = PBXBuildFile; fileRef = DC6AB35568A7BF24E65A7E23 /* CEcoLab2ConnectionPoint.h */; };
 		01138AD827F1BE1A00734060 /* CEcoLab2Factory.h in Headers */ = {isa = PBXBuildFile; fileRef = 01138AD527F1BE1A00734060 /* CEcoLab2Factory.h */; };
+		F3520A27DB4E8181D304F000 /* CEcoLab2EnumConnectionPoints.h in Headers */ = {isa = PBXBuildFile; fileRef = D949834D4F374D9343943D1B /* CEcoLab2EnumConnectionPoints.h */; };
+		8C974D986EFDE2A3B9851AE7 /* CEcoLab2EnumConnections.h in Headers */ = {isa = PBXBuildFile; fileRef = 03ECE37F5A3A460B0C2E13C6 /* CEcoLab2EnumConnections.h */; };
+		E6829EDCD44971B851CB65BF /* CEcoLab2ConnectionPoint.h in Headers */ = {isa = PBXBuildFile; fileRef = DC6AB35568A7BF24E65A7E23 /* CEcoLab2ConnectionPoint.h */; };
 		01138AD927F1BE1A00734060 /* CEcoLab2.h in Headers */ = {isa = PBXBuildFile; fileRef = 01138AD627F1BE1A00734060 /* CEcoLab2.h */; };
 		01138ADA27F1BE1A00734060 /* CEcoLab2.h in Headers */ = {isa = PBXBuildFile; fileRef = 01138AD627F1BE1A00734060 /* CEcoLab2.h */; };
 		01138ADF27F1BE2C00734060 /* IEcoLab2.h in Headers */ = {isa = PBXBuildFile; fileRef = 01138ADD27F1BE2C00734060 /* IEcoLab2.h */; };
 		01138AE027F1BE2C00734060 /* IEcoLab2.h in Headers */ = {isa = PBXBuildFile; fileRef = 01138ADD27F1BE2C00734060 /* IEcoLab2.h */; };
 		01138AE127F1BE2C00734060 /* IdEcoLab2.h in Headers */ = {isa = PBXBuildFile; fileRef = 01138ADE27F1BE2C00734060 /* IdEcoLab2.h */; };
+		F6D46906E66F9D8BB55817E7 /* IEcoLab2Events.h in Headers */ = {isa = PBXBuildFile; fileRef = 8A6EC015BAC4E778C76C48C5 /* IEcoLab2Events.h */; };
 		01138AE227F1BE2C00734060 /* IdEcoLab2.h in Headers */ = {isa = PBXBuildFile; fileRef = 01138ADE27F1BE2C00734060 /* IdEcoLab2.h */; };
+		C2029F7C3DDB565AD52F1AC6 /* IEcoLab2Events.h in Headers */ = {isa = PBXBuildFile; fileRef = 8A6EC015BAC4E778C76C48C5 /* IEcoLab2Events.h */; };
 		01138AE727F1BE4900734060 /* CEcoLab2.c in Sources */ = {isa = PBXBuildFile; fileRef = 01138AE527F1BE4900734060 /* CEcoLab2.c */; };
 		01138AE827F1BE4900734060 /* CEcoLab2.c in Sources */ = {isa = PBXBuildFile; fileRef = 01138AE527F1BE4900734060 /* CEcoLab2.c */; };
 		01138AE927F1BE4900734060 /* CEcoLab2Factory.c in Sources */ = {isa = PBXBuildFile; fileRef = 01138AE627F1BE4900734060 /* CEcoLab2Factory.c */; };
+		FC32A66C628986B8BDE9AECB /* CEcoLab2EnumConnectionPoints.c in Sources */ = {isa = PBXBuildFile; fileRef = 089EA5AEFE2EE3CAAB83304D /* CEcoLab2EnumConnectionPoints.c */; };
+		C4D319DFE2848F2E57C81628 /* CEcoLab2EnumConnections.c in Sources */ = {isa = PBXBuildFile; fileRef = 109F845238A7A1673343CE1F /* CEcoLab2EnumConnections.c */; };
+		2F705A112F3E048F7D14D85E /* CEcoLab2ConnectionPoint.c in Sources */ = {isa = PBXBuildFile; fileRef = 584432C9D895D714931F7EC6 /* CEcoLab2ConnectionPoint.c */; };
 		01138AEA27F1BE4900734060 /* CEcoLab2Factory.c in Sources */ = {isa = PBXBuildFile; fileRef = 01138AE627F1BE4900734060 /* CEcoLab2Factory.c */; };
+		CDF7783E5A6BDD6EFA76BF25 /* CEcoLab2EnumConnectionPoints.c in Sources */ = {isa = PBXBuildFile; fileRef = 089EA5AEFE2EE3CAAB83304D /* CEcoLab2EnumConnectionPoints.c */; };
+		C77DA881BE891C06CFF6B2FF /* CEcoLab2EnumConnections.c in Sources */ = {isa = PBXBuildFile; fileRef = 109F845238A7A1673343CE1F /* CEcoLab2EnumConnections.c */; };
+		E9CB4D553BD39B8A7A0B6B17 /* CEcoLab2ConnectionPoint.c in Sources */ = {isa = PBXBuildFile; fileRef = 584432C9D895D714931F7EC6 /* CEcoLab2ConnectionPoint.c */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		01138AC027F1BDA600734060 /* lib080C4706D30440CCB958857BFF251504.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = lib080C4706D30440CCB958857BFF251504.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		01138ACC27F1BDD300734060 /* lib080C4706D30440CCB958857BFF251504.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = lib080C4706D30440CCB958857BFF251504.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		01138AD527F1BE1A00734060 /* CEcoLab2Factory.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = CEcoLab2Factory.h; path = ../../../HeaderFiles/CEcoLab2Factory.h; sourceTree = "<group>"; };
+		D949834D4F374D9343943D1B /* CEcoLab2EnumConnectionPoints.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = CEcoLab2EnumConnectionPoints.h; path = ../../../HeaderFiles/CEcoLab2EnumConnectionPoints.h; sourceTree = "<group>"; };
+		03ECE37F5A3A460B0C2E13C6 /* CEcoLab2EnumConnections.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = CEcoLab2EnumConnections.h; path = ../../../HeaderFiles/CEcoLab2EnumConnections.h; sourceTree = "<group>"; };
+		DC6AB35568A7BF24E65A7E23 /* CEcoLab2ConnectionPoint.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = CEcoLab2ConnectionPoint.h; path = ../../../HeaderFiles/CEcoLab2ConnectionPoint.h; sourceTree = "<group>"; };
 		01138AD627F1BE1A00734060 /* CEcoLab2.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = CEcoLab2.h; path = ../../../HeaderFiles/CEcoLab2.h; sourceTree = "<group>"; };
 		01138ADD27F1BE2C00734060 /* IEcoLab2.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = IEcoLab2.h; path = ../../../SharedFiles/IEcoLab2.h; sourceTree = "<group>"; };
 		01138ADE27F1BE2C00734060 /* IdEcoLab2.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = IdEcoLab2.h; path = ../../../SharedFiles/IdEcoLab2.h; sourceTree = "<group>"; };
+		8A6EC015BAC4E778C76C48C5 /* IEcoLab2Events.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = IEcoLab2Events.h; path = ../../../SharedFiles/IEcoLab2Events.h; sourceTree = "<group>"; };
 		01138AE527F1BE4900734060 /* CEcoLab2.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = CEcoLab2.c; path = ../../../SourceFiles/CEcoLab2.c; sourceTree = "<group>"; };
 		01138AE627F1BE4900734060 /* CEcoLab2Factory.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = CEcoLab2Factory.c; path = ../../../SourceFiles/CEcoLab2Factory.c; sourceTree = "<group>"; };
+		089EA5AEFE2EE3CAAB83304D /* CEcoLab2EnumConnectionPoints.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = CEcoLab2EnumConnectionPoints.c; path = ../../../SourceFiles/CEcoLab2EnumConnectionPoints.c; sourceTree = "<group>"; };
+		109F845238A7A1673343CE1F /* CEcoLab2EnumConnections.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = CEcoLab2EnumConnections.c; path = ../../../SourceFiles/CEcoLab2EnumConnections.c; sourceTree = "<group>"; };
+		584432C9D895D714931F7EC6 /* CEcoLab2ConnectionPoint.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = CEcoLab2ConnectionPoint.c; path = ../../../SourceFiles/CEcoLab2ConnectionPoint.c; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,6 +95,9 @@
 			children = (
 				01138AE527F1BE4900734060 /* CEcoLab2.c */,
 				01138AE627F1BE4900734060 /* CEcoLab2Factory.c */,
+				089EA5AEFE2EE3CAAB83304D /* CEcoLab2EnumConnectionPoints.c */,
+				109F845238A7A1673343CE1F /* CEcoLab2EnumConnections.c */,
+				584432C9D895D714931F7EC6 /* CEcoLab2ConnectionPoint.c */,
 			);
 			name = "Source Files";
 			sourceTree = "<group>";
@@ -82,6 +106,7 @@
 			isa = PBXGroup;
 			children = (
 				01138ADE27F1BE2C00734060 /* IdEcoLab2.h */,
+				8A6EC015BAC4E778C76C48C5 /* IEcoLab2Events.h */,
 				01138ADD27F1BE2C00734060 /* IEcoLab2.h */,
 			);
 			name = "Shared Files";
@@ -92,6 +117,9 @@
 			children = (
 				01138AD627F1BE1A00734060 /* CEcoLab2.h */,
 				01138AD527F1BE1A00734060 /* CEcoLab2Factory.h */,
+				D949834D4F374D9343943D1B /* CEcoLab2EnumConnectionPoints.h */,
+				03ECE37F5A3A460B0C2E13C6 /* CEcoLab2EnumConnections.h */,
+				DC6AB35568A7BF24E65A7E23 /* CEcoLab2ConnectionPoint.h */,
 			);
 			name = "Header Files";
 			sourceTree = "<group>";
@@ -104,7 +132,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				01138AE127F1BE2C00734060 /* IdEcoLab2.h in Headers */,
+				F6D46906E66F9D8BB55817E7 /* IEcoLab2Events.h in Headers */,
 				01138AD727F1BE1A00734060 /* CEcoLab2Factory.h in Headers */,
+				22E74E20B6F69C31CD048B61 /* CEcoLab2EnumConnectionPoints.h in Headers */,
+				A5DCFD3B445DD788D3F534CE /* CEcoLab2EnumConnections.h in Headers */,
+				4B02D30E1396E54A22BF8FE7 /* CEcoLab2ConnectionPoint.h in Headers */,
 				01138ADF27F1BE2C00734060 /* IEcoLab2.h in Headers */,
 				01138AD927F1BE1A00734060 /* CEcoLab2.h in Headers */,
 			);
@@ -115,7 +147,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				01138AE227F1BE2C00734060 /* IdEcoLab2.h in Headers */,
+				C2029F7C3DDB565AD52F1AC6 /* IEcoLab2Events.h in Headers */,
 				01138AD827F1BE1A00734060 /* CEcoLab2Factory.h in Headers */,
+				F3520A27DB4E8181D304F000 /* CEcoLab2EnumConnectionPoints.h in Headers */,
+				8C974D986EFDE2A3B9851AE7 /* CEcoLab2EnumConnections.h in Headers */,
+				E6829EDCD44971B851CB65BF /* CEcoLab2ConnectionPoint.h in Headers */,
 				01138AE027F1BE2C00734060 /* IEcoLab2.h in Headers */,
 				01138ADA27F1BE1A00734060 /* CEcoLab2.h in Headers */,
 			);
@@ -202,6 +238,9 @@
 			files = (
 				01138AE727F1BE4900734060 /* CEcoLab2.c in Sources */,
 				01138AE927F1BE4900734060 /* CEcoLab2Factory.c in Sources */,
+				FC32A66C628986B8BDE9AECB /* CEcoLab2EnumConnectionPoints.c in Sources */,
+				C4D319DFE2848F2E57C81628 /* CEcoLab2EnumConnections.c in Sources */,
+				2F705A112F3E048F7D14D85E /* CEcoLab2ConnectionPoint.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -211,6 +250,9 @@
 			files = (
 				01138AE827F1BE4900734060 /* CEcoLab2.c in Sources */,
 				01138AEA27F1BE4900734060 /* CEcoLab2Factory.c in Sources */,
+				CDF7783E5A6BDD6EFA76BF25 /* CEcoLab2EnumConnectionPoints.c in Sources */,
+				C77DA881BE891C06CFF6B2FF /* CEcoLab2EnumConnections.c in Sources */,
+				E9CB4D553BD39B8A7A0B6B17 /* CEcoLab2ConnectionPoint.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -283,6 +325,7 @@
 					"$(ECO_FRAMEWORK)/Eco.MemoryManager1/SharedFiles",
 					"$(ECO_FRAMEWORK)/Eco.FileSystemManagement1/SharedFiles",
 					"$(ECO_FRAMEWORK)/Eco.System1/SharedFiles",
+					"$(ECO_FRAMEWORK)/Eco.List1/SharedFiles",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 10.9;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -355,6 +398,7 @@
 					"$(ECO_FRAMEWORK)/Eco.MemoryManager1/SharedFiles",
 					"$(ECO_FRAMEWORK)/Eco.FileSystemManagement1/SharedFiles",
 					"$(ECO_FRAMEWORK)/Eco.System1/SharedFiles",
+					"$(ECO_FRAMEWORK)/Eco.List1/SharedFiles",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 10.9;
 				MTL_ENABLE_DEBUG_INFO = NO;

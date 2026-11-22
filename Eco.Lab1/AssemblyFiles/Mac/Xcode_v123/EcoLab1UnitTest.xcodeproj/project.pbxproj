@@ -10,6 +10,7 @@
 		01C7120227F20DF800AE9906 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 01C7120127F20DF800AE9906 /* Cocoa.framework */; };
 		01C7120427F20E0F00AE9906 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 01C7120327F20E0F00AE9906 /* Foundation.framework */; };
 		01C7120F27F20FD800AE9906 /* EcoLab1.c in Sources */ = {isa = PBXBuildFile; fileRef = 01C7120D27F20FD800AE9906 /* EcoLab1.c */; };
+		90AF4C54F7FF870061C59B0B /* CEcoLab1Sink.c in Sources */ = {isa = PBXBuildFile; fileRef = C2D3C92B12758A755082E9BA /* CEcoLab1Sink.c */; };
 		01C7121E27F2119C00AE9906 /* lib00000000000000000000000053595333.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 01C7121D27F2119C00AE9906 /* lib00000000000000000000000053595333.a */; };
 		01C7122127F211C900AE9906 /* lib00000000000000000000000046534D31.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 01C7122027F211C900AE9906 /* lib00000000000000000000000046534D31.a */; };
 		01C7122327F211DC00AE9906 /* lib00000000000000000000000042757331.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 01C7122227F211DC00AE9906 /* lib00000000000000000000000042757331.a */; };
@@ -34,6 +35,7 @@
 		01C7120127F20DF800AE9906 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
 		01C7120327F20E0F00AE9906 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		01C7120D27F20FD800AE9906 /* EcoLab1.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = EcoLab1.c; path = ../../../UnitTestFiles/SourceFiles/EcoLab1.c; sourceTree = "<group>"; };
+		C2D3C92B12758A755082E9BA /* CEcoLab1Sink.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = CEcoLab1Sink.c; path = ../../../UnitTestFiles/SourceFiles/CEcoLab1Sink.c; sourceTree = "<group>"; };
 		01C7121927F2117100AE9906 /* BuildFiles */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BuildFiles; path = ../../../../Eco.System1/BuildFiles; sourceTree = "<group>"; };
 		01C7121D27F2119C00AE9906 /* lib00000000000000000000000053595333.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = lib00000000000000000000000053595333.a; path = "../../../../Eco.System1/BuildFiles/Mac/arm64 x86_64/Debug/lib00000000000000000000000053595333.a"; sourceTree = "<group>"; };
 		01C7122027F211C900AE9906 /* lib00000000000000000000000046534D31.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = lib00000000000000000000000046534D31.a; path = "../../../../Eco.FileSystemManagement1/BuildFiles/Mac/arm64 x86_64/Debug/lib00000000000000000000000046534D31.a"; sourceTree = "<group>"; };
@@ -98,6 +100,7 @@
 			isa = PBXGroup;
 			children = (
 				01C7120D27F20FD800AE9906 /* EcoLab1.c */,
+				C2D3C92B12758A755082E9BA /* CEcoLab1Sink.c */,
 			);
 			name = "Source Files";
 			sourceTree = "<group>";
@@ -173,6 +176,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				01C7120F27F20FD800AE9906 /* EcoLab1.c in Sources */,
+				90AF4C54F7FF870061C59B0B /* CEcoLab1Sink.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -253,6 +257,7 @@
 					"$(ECO_FRAMEWORK)/Eco.MemoryManager1/SharedFiles",
 					"$(ECO_FRAMEWORK)/Eco.FileSystemManagement1/SharedFiles",
 					"$(ECO_FRAMEWORK)/Eco.System1/SharedFiles",
+					"$(ECO_FRAMEWORK)/Eco.List1/SharedFiles",
 				);
 				LIBRARY_SEARCH_PATHS = (
 					"'../../../BuildFiles/Mac/$(ARCHS)/$(TARGET_NAME)$(CONFIGURATION)'",
@@ -270,8 +275,9 @@
 					"'$(ECO_FRAMEWORK)/Eco.MemoryManager1/BuildFiles/Mac/$(ARCHS)/StaticRelease'",
 					"'$(ECO_FRAMEWORK)/Eco.FileSystemManagement1/BuildFiles/Mac/$(ARCHS)/StaticRelease'",
 					"'$(ECO_FRAMEWORK)/Eco.System1/BuildFiles/Mac/$(ARCHS)/StaticRelease'",
+					"'$(ECO_FRAMEWORK)/Eco.List1/BuildFiles/Mac/$(ARCHS)/StaticRelease'",
 				);
-				OTHER_LDFLAGS = "-lAFC67744F1C343AC891CA5DA35D14A4A -l4828F6552E4540E78121EBD220DC360E -lAE202E543CE54550899603BD70C62565 -l3A8E44677E82475CB4A3719ED8397E61 -l872FEF1DE3314B87AD44D1E7C232C2F0";
+				OTHER_LDFLAGS = "-l53884AFC93C448ECAA929C8D3A562281 -lAFC67744F1C343AC891CA5DA35D14A4A -l4828F6552E4540E78121EBD220DC360E -lAE202E543CE54550899603BD70C62565 -l3A8E44677E82475CB4A3719ED8397E61 -l872FEF1DE3314B87AD44D1E7C232C2F0";
 				MACOSX_DEPLOYMENT_TARGET = 10.9;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -351,6 +357,7 @@
 					"$(ECO_FRAMEWORK)/Eco.MemoryManager1/SharedFiles",
 					"$(ECO_FRAMEWORK)/Eco.FileSystemManagement1/SharedFiles",
 					"$(ECO_FRAMEWORK)/Eco.System1/SharedFiles",
+					"$(ECO_FRAMEWORK)/Eco.List1/SharedFiles",
 				);
 				LIBRARY_SEARCH_PATHS = (
 					"'../../../BuildFiles/Mac/$(ARCHS)/$(TARGET_NAME)$(CONFIGURATION)'",
@@ -368,8 +375,9 @@
 					"'$(ECO_FRAMEWORK)/Eco.MemoryManager1/BuildFiles/Mac/$(ARCHS)/StaticRelease'",
 					"'$(ECO_FRAMEWORK)/Eco.FileSystemManagement1/BuildFiles/Mac/$(ARCHS)/StaticRelease'",
 					"'$(ECO_FRAMEWORK)/Eco.System1/BuildFiles/Mac/$(ARCHS)/StaticRelease'",
+					"'$(ECO_FRAMEWORK)/Eco.List1/BuildFiles/Mac/$(ARCHS)/StaticRelease'",
 				);
-				OTHER_LDFLAGS = "-lAFC67744F1C343AC891CA5DA35D14A4A -l4828F6552E4540E78121EBD220DC360E -lAE202E543CE54550899603BD70C62565 -l3A8E44677E82475CB4A3719ED8397E61 -l872FEF1DE3314B87AD44D1E7C232C2F0";
+				OTHER_LDFLAGS = "-l53884AFC93C448ECAA929C8D3A562281 -lAFC67744F1C343AC891CA5DA35D14A4A -l4828F6552E4540E78121EBD220DC360E -lAE202E543CE54550899603BD70C62565 -l3A8E44677E82475CB4A3719ED8397E61 -l872FEF1DE3314B87AD44D1E7C232C2F0";
 				MACOSX_DEPLOYMENT_TARGET = 10.9;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
