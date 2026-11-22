@@ -9,15 +9,16 @@
 | Работа | Задание | Отчет | Версия |
 |---|---|---|---|
 | 1 | Задание 36: решение систем ОДУ методом Рунге-Кутты 4-го порядка (аналог ode45) | [EcoLab1_report.pdf](https://github.com/Zzzpize/EcoLab1/blob/main/report/EcoLab1_report.pdf) | тег [`lab1`](https://github.com/Zzzpize/EcoLab1/tree/lab1) |
-| 2 | Включение и агрегирование компонентов калькулятора | [EcoLab2_report.pdf](https://github.com/Zzzpize/EcoLab1/blob/main/report/EcoLab2_report.pdf) | `main` |
+| 2 | Включение и агрегирование компонентов калькулятора | [EcoLab2_report.pdf](https://github.com/Zzzpize/EcoLab1/blob/main/report/EcoLab2_report.pdf) | тег [`lab2`](https://github.com/Zzzpize/EcoLab1/tree/lab2) |
+| 3 | События и точки подключения: пошаговая работа методов решения ОДУ | [EcoLab3_report.pdf](https://github.com/Zzzpize/EcoLab1/blob/main/report/EcoLab3_report.pdf) | `main` |
 
 ## Компоненты
 
 | Компонент | Что делает | CID |
 |---|---|---|
-| `Eco.Lab1` | метод Рунге-Кутты 4, интерфейсы калькулятора X и Y, поддерживает агрегирование | `039232DC-C935-4369-9250-13DC847FF6CC` |
-| `Eco.Lab1DP` | метод Дормана-Принса 4(5) с адаптивным шагом | `AFC67744-F1C3-43AC-891C-A5DA35D14A4A` |
-| `Eco.Lab2` | многочлен по схеме Горнера, агрегирует `Eco.Lab1` | `080C4706-D304-40CC-B958-857BFF251504` |
+| `Eco.Lab1` | метод Рунге-Кутты 4, интерфейсы калькулятора X и Y, поддерживает агрегирование, события `IEcoLab1Events` | `039232DC-C935-4369-9250-13DC847FF6CC` |
+| `Eco.Lab1DP` | метод Дормана-Принса 4(5) с адаптивным шагом, события `IEcoLab1Events` | `AFC67744-F1C3-43AC-891C-A5DA35D14A4A` |
+| `Eco.Lab2` | многочлен по схеме Горнера, агрегирует `Eco.Lab1`, события `IEcoLab2Events` и `IEcoLab1Events` | `080C4706-D304-40CC-B958-857BFF251504` |
 | `Eco.CalculatorA` | сложение и вычитание (X) | `4828F655-2E45-40E7-8121-EBD220DC360E` |
 | `Eco.CalculatorB` | X, поддерживает агрегирование | `AE202E54-3CE5-4550-8996-03BD70C62565` |
 | `Eco.CalculatorC` | новая версия A с тем же CID: X и Y | `4828F655-2E45-40E7-8121-EBD220DC360E` |
@@ -25,6 +26,53 @@
 | `Eco.CalculatorE` | Y, агрегирует B | `872FEF1D-E331-4B87-AD44-D1E7C232C2F0` |
 
 Калькуляторы A-E взяты из учебного курса InsideACOM (репозиторий peerf-eco/Eco.Education).
+
+## Лабораторная работа 3: события и точки подключения
+
+Решатели `Eco.Lab1` и `Eco.Lab1DP` стали подключаемыми объектами: у них есть `IEcoConnectionPointContainer` и точка подключения для исходящего интерфейса `IEcoLab1Events`. Интерфейс общий, поэтому один приемник может слушать любой решатель.
+
+| Событие | Когда |
+|---|---|
+| `OnSolveStarted` | начало решения: метод, отрезок, начальный шаг, `y0` |
+| `OnStep` | принятый шаг: номер, `t`, `h`, `y`; выходной `isStop` останавливает решение (код 1002) |
+| `OnStepRejected` | шаг отклонен по оценке ошибки (только Дорман-Принс) |
+| `OnSolveFinished` | итог: шаги, вызовы правой части, код завершения |
+
+У `Eco.Lab2` свой интерфейс `IEcoLab2Events` для шагов схемы Горнера (`OnHornerStarted`, `OnHornerStep`, `OnHornerFinished`) и контейнер с двумя точками: своей и точкой агрегированного `Eco.Lab1`.
+
+```mermaid
+flowchart LR
+    RK["Eco.Lab1 (RK4)"]
+    DP["Eco.Lab1DP (Дорман-Принс)"]
+    subgraph Client["Клиент EcoLab1"]
+        T["трасса"]
+        S["статистика"]
+        D["детектор нуля y1"]
+    end
+    RK -. "IEcoLab1Events" .-> T
+    RK -.-> S
+    DP -.-> T
+    DP -.-> S
+    DP -.-> D
+```
+
+Подписка, как в лекции:
+
+```c
+pIMath->pVTbl->QueryInterface(pIMath, &IID_IEcoConnectionPointContainer, (void**) &pICPC);
+pICPC->pVTbl->FindConnectionPoint(pICPC, &IID_IEcoLab1Events, &pICP);
+pICP->pVTbl->Advise(pICP, (IEcoUnknown*)pSink, &cookie);
+...
+pICP->pVTbl->Unadvise(pICP, cookie);
+```
+
+Приемники лежат в клиентах (`UnitTestFiles`): `CEcoLab1Sink` (трасса, статистика, детектор смены знака, который останавливает решение, как `Events` в ode45) и `CEcoLab2Sink`, реализующий сразу `IEcoLab2Events` и `IEcoLab1Events`.
+
+Список подключений хранится в компоненте `Eco.List1` из Eco.Framework. Клиент регистрирует его в шине; если не зарегистрировать, компоненты работают как раньше, только без событий:
+
+```c
+pIBus->pVTbl->RegisterComponent(pIBus, &CID_EcoList1, (IEcoUnknown*)GetIEcoComponentFactoryPtr_53884AFC93C448ECAA929C8D3A562281);
+```
 
 ## Лабораторная работа 2: включение и агрегирование
 
@@ -94,7 +142,7 @@ c = pIX->pVTbl->Addition(pIX, 3, 5);
 
 ## Сборка под Linux
 
-Нужны переменные окружения `ECO_FRAMEWORK` и `ECO_TOOLCHAIN`. Порядок важен: сначала внутренние компоненты, потом внешние.
+Нужны переменные окружения `ECO_FRAMEWORK` и `ECO_TOOLCHAIN`, а в Eco.Framework - собранный `Eco.List1`. Порядок важен: сначала внутренние компоненты, потом внешние.
 
 ```
 for d in Eco.CalculatorA Eco.CalculatorB Eco.CalculatorC Eco.CalculatorD Eco.CalculatorE Eco.Lab1DP Eco.Lab1 Eco.Lab2; do
@@ -120,11 +168,11 @@ make -f MakefileExe TARGET=1 DEBUG=0 ARCH=x86_64 OUT_NAME=EcoLab2C CALC_A=Eco.Ca
 
 | Программа | Что проверяет | Проверок |
 |---|---|---|
-| `Eco.Lab1/BuildFiles/Linux/x86_64/StaticRelease/EcoLab1` | методы ОДУ, калькулятор через Eco.Lab1, правила QueryInterface, счетчики ссылок, A, B, D, E по отдельности | 63 |
-| `Eco.Lab2/BuildFiles/Linux/x86_64/StaticRelease/EcoLab2` | Горнер, агрегированный Eco.Lab1, правила QueryInterface, общий счетчик, компонент A | 20 |
-| `Eco.Lab2/BuildFiles/Linux/x86_64/StaticRelease/EcoLab2C` | то же, но с компонентом C вместо A | 20 |
+| `Eco.Lab1/BuildFiles/Linux/x86_64/StaticRelease/EcoLab1` | методы ОДУ, калькулятор через Eco.Lab1, правила QueryInterface, счетчики ссылок, A, B, D, E по отдельности, точки подключения и события многие ко многим | 86 |
+| `Eco.Lab2/BuildFiles/Linux/x86_64/StaticRelease/EcoLab2` | Горнер, агрегированный Eco.Lab1, правила QueryInterface, общий счетчик, компонент A, контейнер с двумя точками и события | 37 |
+| `Eco.Lab2/BuildFiles/Linux/x86_64/StaticRelease/EcoLab2C` | то же, но с компонентом C вместо A | 37 |
 
-`EcoLab1` при запуске показывает меню: `1` - тесты, `2` - калькулятор для ОДУ, `0` - выход. Только тесты:
+`EcoLab1` при запуске показывает меню: `1` - тесты, `2` - калькулятор для ОДУ, `3` - демонстрация событий, `0` - выход. Только тесты:
 
 ```
 printf '1\n0\n' | ./EcoLab1
