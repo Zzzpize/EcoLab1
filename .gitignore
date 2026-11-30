@@ -10,6 +10,15 @@ Eco.Lab2/BuildFiles/**
 !Eco.Lab2/BuildFiles/.gitkeep
 Eco.Calculator*/BuildFiles/**
 !Eco.Calculator*/BuildFiles/.gitkeep
+Eco.MemoryManager1Lab/BuildFiles/**
+!Eco.MemoryManager1Lab/BuildFiles/.gitkeep
+*.img
+*.elf
+*.suo
+kernel.list
+kernel.map
+list.txt
+MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/build/
 
 .vscode/
 .idea/
