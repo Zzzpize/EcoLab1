@@ -322,9 +322,12 @@ voidptr_t CEcoBuddyHeap1Lab_Alloc(/* in */ CEcoBuddyHeap1Lab* pHeap, /* in */ ui
     CEcoBuddyBlock1Lab* pBlock = 0;
     CEcoBuddyBlock1Lab* pLeft = 0;
     CEcoBuddyBlock1Lab* pRight = 0;
+    uint32_t best[ECO_BUDDY_MAX_CLASSES];
     uint32_t need = 0;
     uint32_t t = 0;
     uint32_t c = 0;
+    uint32_t start = 0;
+    uint32_t target = 0;
     uint32_t lc = 0;
     uint32_t rc = 0;
 
@@ -336,28 +339,50 @@ voidptr_t CEcoBuddyHeap1Lab_Alloc(/* in */ CEcoBuddyHeap1Lab* pHeap, /* in */ ui
     }
     need = size + ECO_BUDDY_HEADER;
     t = CEcoBuddyHeap1Lab_FitClass(pHeap, need);
-    for (c = t; c < pHeap->m_iClasses && pHeap->m_aFree[c] == 0; c++) {
-    }
-    if (t >= pHeap->m_iClasses || c >= pHeap->m_iClasses) {
+    if (t >= pHeap->m_iClasses) {
         pHeap->m_xStats.failures++;
         return 0;
     }
-    pBlock = pHeap->m_aFree[c];
+    for (c = 0; c < pHeap->m_iClasses; c++) {
+        best[c] = 0;
+        if (pHeap->m_aSize[c] >= need) {
+            best[c] = pHeap->m_aSize[c];
+            if (CEcoBuddyHeap1Lab_Children(pHeap, c, &lc, &rc)) {
+                if (best[lc] != 0 && best[lc] < best[c]) {
+                    best[c] = best[lc];
+                }
+                if (best[rc] != 0 && best[rc] < best[c]) {
+                    best[c] = best[rc];
+                }
+            }
+        }
+    }
+    start = pHeap->m_iClasses;
+    for (c = t; c < pHeap->m_iClasses; c++) {
+        if (pHeap->m_aFree[c] != 0 && (start == pHeap->m_iClasses || best[c] < best[start])) {
+            start = c;
+            if (best[c] == pHeap->m_aSize[t]) {
+                break;
+            }
+        }
+    }
+    if (start >= pHeap->m_iClasses) {
+        pHeap->m_xStats.failures++;
+        return 0;
+    }
+    target = best[start];
+    pBlock = pHeap->m_aFree[start];
     CEcoBuddyHeap1Lab_Remove(pHeap, pBlock);
 
-    while (CEcoBuddyHeap1Lab_Children(pHeap, pBlock->cls, &lc, &rc)) {
-        if (pHeap->m_aSize[rc] >= need) {
-            CEcoBuddyHeap1Lab_Split(pHeap, pBlock, lc, rc, &pLeft, &pRight);
+    while (pHeap->m_aSize[pBlock->cls] != target && CEcoBuddyHeap1Lab_Children(pHeap, pBlock->cls, &lc, &rc)) {
+        CEcoBuddyHeap1Lab_Split(pHeap, pBlock, lc, rc, &pLeft, &pRight);
+        if (best[rc] == target) {
             CEcoBuddyHeap1Lab_Push(pHeap, pLeft);
             pBlock = pRight;
         }
-        else if (pHeap->m_aSize[lc] >= need) {
-            CEcoBuddyHeap1Lab_Split(pHeap, pBlock, lc, rc, &pLeft, &pRight);
+        else {
             CEcoBuddyHeap1Lab_Push(pHeap, pRight);
             pBlock = pLeft;
-        }
-        else {
-            break;
         }
     }
     pBlock->state &= (uint8_t)~1;
@@ -416,6 +441,7 @@ int16_t CEcoBuddyHeap1Lab_Free(/* in */ CEcoBuddyHeap1Lab* pHeap, /* in */ voidp
             po = CEcoBuddyHeap1Lab_IsRoot(pHeap, pParent, pc) ? ECO_BUDDY_ROOT : ECO_BUDDY_LEFT_OF_POW2;
             ps = pLeft->stack;
         }
+        (isLeft ? BLOCK(pBuddy) : pBlock)->magic = 0;
         CEcoBuddyHeap1Lab_SetHeader(pParent, pc, po, ps);
         pBlock = BLOCK(pParent);
         pHeap->m_xStats.merges++;
