@@ -18,6 +18,7 @@ Eco.MemoryManager1Lab/BuildFiles/**
 kernel.list
 kernel.map
 list.txt
+qemu.log
 MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1/build/
 
 .vscode/
