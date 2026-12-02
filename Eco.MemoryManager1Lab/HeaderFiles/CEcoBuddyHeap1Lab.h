@@ -40,6 +40,8 @@ typedef struct CEcoBuddyHeap1Lab {
     uint32_t m_iClasses;
     uint32_t m_aSize[ECO_BUDDY_MAX_CLASSES];
     uint8_t m_aKind[ECO_BUDDY_MAX_CLASSES];
+    uint8_t m_aLeft[ECO_BUDDY_MAX_CLASSES];
+    uint8_t m_aRight[ECO_BUDDY_MAX_CLASSES];
     uint32_t m_iRoots;
     char_t* m_aRoot[ECO_BUDDY_MAX_ROOTS];
     uint8_t m_aRootCls[ECO_BUDDY_MAX_ROOTS];

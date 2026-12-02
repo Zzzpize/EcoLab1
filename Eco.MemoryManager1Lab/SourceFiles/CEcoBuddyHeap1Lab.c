@@ -5,24 +5,28 @@
 #define ORIGIN(b) (((b)->state >> 1) & 7)
 #define STATE(free, origin) ((uint8_t)(((free) ? 1 : 0) | ((origin) << 1)))
 
-static uint32_t CEcoBuddyHeap1Lab_ClassOf(/* in */ CEcoBuddyHeap1Lab* pHeap, /* in */ uint32_t size) {
-    uint32_t i = 0;
+static uint32_t CEcoBuddyHeap1Lab_FitClass(/* in */ CEcoBuddyHeap1Lab* pHeap, /* in */ uint32_t size) {
+    uint32_t lo = 0;
+    uint32_t hi = pHeap->m_iClasses;
+    uint32_t mid = 0;
 
-    for (i = 0; i < pHeap->m_iClasses; i++) {
-        if (pHeap->m_aSize[i] == size) {
-            return i;
+    while (lo < hi) {
+        mid = (lo + hi) / 2;
+        if (pHeap->m_aSize[mid] < size) {
+            lo = mid + 1;
+        }
+        else {
+            hi = mid;
         }
     }
-    return ECO_BUDDY_MAX_CLASSES;
+    return lo < pHeap->m_iClasses ? lo : ECO_BUDDY_MAX_CLASSES;
 }
 
-static uint32_t CEcoBuddyHeap1Lab_FitClass(/* in */ CEcoBuddyHeap1Lab* pHeap, /* in */ uint32_t size) {
-    uint32_t i = 0;
+static uint32_t CEcoBuddyHeap1Lab_ClassOf(/* in */ CEcoBuddyHeap1Lab* pHeap, /* in */ uint32_t size) {
+    uint32_t c = CEcoBuddyHeap1Lab_FitClass(pHeap, size);
 
-    for (i = 0; i < pHeap->m_iClasses; i++) {
-        if (pHeap->m_aSize[i] >= size) {
-            return i;
-        }
+    if (c < pHeap->m_iClasses && pHeap->m_aSize[c] == size) {
+        return c;
     }
     return ECO_BUDDY_MAX_CLASSES;
 }
@@ -107,7 +111,7 @@ static int16_t CEcoBuddyHeap1Lab_IsRoot(/* in */ CEcoBuddyHeap1Lab* pHeap, /* in
     return 0;
 }
 
-static int16_t CEcoBuddyHeap1Lab_Children(/* in */ CEcoBuddyHeap1Lab* pHeap, /* in */ uint32_t cls, /* out */ uint32_t* left, /* out */ uint32_t* right) {
+static int16_t CEcoBuddyHeap1Lab_ComputeChildren(/* in */ CEcoBuddyHeap1Lab* pHeap, /* in */ uint32_t cls, /* out */ uint32_t* left, /* out */ uint32_t* right) {
     uint32_t s = pHeap->m_aSize[cls];
     uint32_t ls = 0;
     uint32_t rs = 0;
@@ -136,6 +140,15 @@ static int16_t CEcoBuddyHeap1Lab_Children(/* in */ CEcoBuddyHeap1Lab* pHeap, /* 
     *left = CEcoBuddyHeap1Lab_ClassOf(pHeap, ls);
     *right = CEcoBuddyHeap1Lab_ClassOf(pHeap, rs);
     return *left < ECO_BUDDY_MAX_CLASSES && *right < ECO_BUDDY_MAX_CLASSES;
+}
+
+static int16_t CEcoBuddyHeap1Lab_Children(/* in */ CEcoBuddyHeap1Lab* pHeap, /* in */ uint32_t cls, /* out */ uint32_t* left, /* out */ uint32_t* right) {
+    if (pHeap->m_aLeft[cls] == 0xFF) {
+        return 0;
+    }
+    *left = pHeap->m_aLeft[cls];
+    *right = pHeap->m_aRight[cls];
+    return 1;
 }
 
 static uint32_t CEcoBuddyHeap1Lab_PackOrigin(/* in */ uint32_t origin) {
@@ -288,6 +301,16 @@ int16_t CEcoBuddyHeap1Lab_Init(/* in */ CEcoBuddyHeap1Lab* pHeap, /* in */ voidp
     pHeap->m_iMode = mode;
     pHeap->m_pBase = addr;
     CEcoBuddyHeap1Lab_BuildClasses(pHeap, size);
+    for (i = 0; i < pHeap->m_iClasses; i++) {
+        if (CEcoBuddyHeap1Lab_ComputeChildren(pHeap, i, &c, &rest)) {
+            pHeap->m_aLeft[i] = (uint8_t)c;
+            pHeap->m_aRight[i] = (uint8_t)rest;
+        }
+        else {
+            pHeap->m_aLeft[i] = 0xFF;
+            pHeap->m_aRight[i] = 0xFF;
+        }
+    }
 
     pHeap->m_iRoots = 0;
     rest = size;
