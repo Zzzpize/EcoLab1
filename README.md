@@ -2,7 +2,7 @@
 
 ![C89](https://img.shields.io/badge/C-89-blue)
 ![Eco.Framework](https://img.shields.io/badge/ACOM-Eco.Framework-orange)
-![platform](https://img.shields.io/badge/platform-Linux-lightgrey)
+![platform](https://img.shields.io/badge/platform-Linux%20%7C%20Raspberry%20Pi%203-lightgrey)
 
 Лабораторные работы по технологии АОМК (Eco.Framework, C89).
 
@@ -10,7 +10,8 @@
 |---|---|---|---|
 | 1 | Задание 36: решение систем ОДУ методом Рунге-Кутты 4-го порядка (аналог ode45) | [EcoLab1_report.pdf](https://github.com/Zzzpize/EcoLab1/blob/main/report/EcoLab1_report.pdf) | тег [`lab1`](https://github.com/Zzzpize/EcoLab1/tree/lab1) |
 | 2 | Включение и агрегирование компонентов калькулятора | [EcoLab2_report.pdf](https://github.com/Zzzpize/EcoLab1/blob/main/report/EcoLab2_report.pdf) | тег [`lab2`](https://github.com/Zzzpize/EcoLab1/tree/lab2) |
-| 3 | События и точки подключения: пошаговая работа методов решения ОДУ | [EcoLab3_report.pdf](https://github.com/Zzzpize/EcoLab1/blob/main/report/EcoLab3_report.pdf) | `main` |
+| 3 | События и точки подключения: пошаговая работа методов решения ОДУ | [EcoLab3_report.pdf](https://github.com/Zzzpize/EcoLab1/blob/main/report/EcoLab3_report.pdf) | тег [`lab3`](https://github.com/Zzzpize/EcoLab1/tree/lab3) |
+| 4 | Задание 16: менеджер памяти Weighted buddy system, bare-metal на Raspberry Pi 3 (QEMU) | [EcoLab4_report.pdf](https://github.com/Zzzpize/EcoLab1/blob/main/report/EcoLab4_report.pdf) | `main` |
 
 ## Компоненты
 
@@ -25,7 +26,37 @@
 | `Eco.CalculatorD` | умножение и деление (Y), включает B или A | `3A8E4467-7E82-475C-B4A3-719ED8397E61` |
 | `Eco.CalculatorE` | Y, агрегирует B | `872FEF1D-E331-4B87-AD44-D1E7C232C2F0` |
 
+| `Eco.MemoryManager1Lab` | менеджер памяти: взвешенная система двойников (классы 2^k и 3*2^k), режим binary buddy для сравнения | `81589BFE-D0B8-4B11-9452-4BEE623E1838` |
+
 Калькуляторы A-E взяты из учебного курса InsideACOM (репозиторий peerf-eco/Eco.Education).
+
+## Лабораторная работа 4: Weighted buddy system
+
+Компонент `Eco.MemoryManager1Lab` реализует `IEcoMemoryManager1` и `IEcoMemoryAllocator1` и может стать менеджером памяти интерфейсной шины. Свой интерфейс `IEcoBuddyAllocator1` переключает режим (weighted или binary), отдает статистику и проверяет целостность кучи. Алгоритм лежит в `SourceFiles/CEcoBuddyHeap1Lab.c`. Функции libc и Eco.Framework он не вызывает, из фреймворка берутся только типы, поэтому этот же файл собирается под Linux для экспериментов.
+
+| Блок | Делится на |
+|---|---|
+| 2^k | 3*2^(k-2) + 2^(k-2), например 1024 = 768 + 256 |
+| 3*2^k | 2^(k+1) + 2^k, например 768 = 512 + 256 |
+
+Куча 1 МБ, среднее по 5 запускам (`UnitTestFiles/SourceFiles/EcoBuddyExperiment.c`):
+
+| Запросы | Потери weighted | Потери binary | Заполнение weighted | Заполнение binary |
+|---|---|---|---|---|
+| 1-256 байт | 26.2 % | 36.4 % | 71.3 % | 63.5 % |
+| 1-4096 байт | 15.1 % | 25.9 % | 84.9 % | 74.5 % |
+| 2^k + 1 | 33.4 % | 50.0 % | 66.4 % | 50.0 % |
+
+Клиент - `MySimpleEcoOS`, ядро для Raspberry Pi 3. Сборка в Linux (нужны `ECO_TOOLCHAIN` с xpack aarch64-none-elf-gcc 13.2.1 и `ECO_FRAMEWORK`):
+
+```
+cd Eco.Mutex1Lab/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1 && make -f Makefile TARGET=1 DEBUG=0
+cd ../../../../Eco.MemoryManager1Lab/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1 && make -f Makefile TARGET=1 DEBUG=0
+cd ../../../../MySimpleEcoOS/AssemblyFiles/EcoOS/aarch64_gcc_13_2_1 && make -f Makefile
+./run.sh
+```
+
+`run.sh` запускает `qemu-system-aarch64 -M raspi3b`, результаты тестов выводятся на экран и в последовательный порт. Должно получиться `Итого: пройдено 12, провалено 0`.
 
 ## Лабораторная работа 3: события и точки подключения
 

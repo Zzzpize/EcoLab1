@@ -4,7 +4,7 @@
  * </кодировка символов>
  *
  * <сводка>
- *   MySimpleEcoOS
+ *   EcoVFB1
  * </сводка>
  *
  * <описание>
@@ -163,23 +163,12 @@ static void Title(const char_t* text) {
 }
 
 static void Info(void) {
-    uint32_t i = 0;
-
-    if (g_iLen + 4 < sizeof(g_aLine)) {
-        for (i = g_iLen; i > 0; i--) {
-            g_aLine[i + 3] = g_aLine[i - 1];
-        }
-        for (i = 0; i < 4; i++) {
-            g_aLine[i] = ' ';
-        }
-        g_iLen += 4;
-    }
     End(CHARACTER_ATTRIBUTE_FORE_COLOR_LIGHT_GRAY, 0);
 }
 
 static void Check(const char_t* name, bool_t ok) {
     Begin();
-    Str(ok ? "  [OK] " : "  [FAIL] ");
+    Str(ok ? "[OK] " : "[FAIL] ");
     Str(name);
     End(ok ? CHARACTER_ATTRIBUTE_FORE_COLOR_LIGHT_GREEN : CHARACTER_ATTRIBUTE_FORE_COLOR_LIGHT_RED, 1);
     if (ok) {
@@ -470,8 +459,8 @@ static void TestCompare(IEcoMemoryManager1* pIMgr, IEcoMemoryAllocator1* pIMem, 
     ok = ok && pIBuddy->pVTbl->set_Mode(pIBuddy, ECO_BUDDY_MODE_BINARY) == 0;
     pIMgr->pVTbl->Init(pIMgr, region, TEST_HEAP_SIZE);
     ok = ok && Workload(pIMem, pIBuddy, 20000, 99, &binary);
-    PrintPeak("  weighted", &weighted);
-    PrintPeak("  binary  ", &binary);
+    PrintPeak("weighted", &weighted);
+    PrintPeak("binary", &binary);
     Check("weighted теряет меньше памяти, чем binary", ok && (uint64_t)(weighted.allocatedSize - weighted.requestedSize) * binary.allocatedSize < (uint64_t)(binary.allocatedSize - binary.requestedSize) * weighted.allocatedSize);
     pIBuddy->pVTbl->set_Mode(pIBuddy, ECO_BUDDY_MODE_WEIGHTED);
 }
